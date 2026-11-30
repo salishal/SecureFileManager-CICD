@@ -1,0 +1,8 @@
+**/bin/
+**/obj/
+**/.vs/
+**/.git/
+**/TestResults/
+workspace/
+filemanager.db
+*.zip

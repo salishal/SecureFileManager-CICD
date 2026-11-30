@@ -1,0 +1,17 @@
+<testsuites>
+  <testsuite name="SecureFileManager.Tests.dll" tests="3" skipped="0" failures="0" errors="0" time="0.10969400000000001" timestamp="2026-11-30T15:52:36" hostname="DESKTOP-605EFFM" id="0" package="SecureFileManager.Tests.dll">
+    <properties />
+    <testcase classname="UnknownNamespace.UnknownType" name="PasswordSecurityTests.SamePasswordAndSaltProduceSameHash" time="0.0410222" />
+    <testcase classname="UnknownNamespace.UnknownType" name="PasswordSecurityTests.DifferentPasswordsProduceDifferentHashes" time="0.0338890" />
+    <testcase classname="UnknownNamespace.UnknownType" name="PasswordSecurityTests.DifferentSaltsProduceDifferentHashes" time="0.0347828" />
+    <system-out>
+Test Framework Informational Messages:
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2+699d445a1a (64-bit .NET 8.0.23)
+[xUnit.net 00:00:00.03]   Discovering: SecureFileManager.Tests
+[xUnit.net 00:00:00.05]   Discovered:  SecureFileManager.Tests
+[xUnit.net 00:00:00.05]   Starting:    SecureFileManager.Tests
+[xUnit.net 00:00:00.18]   Finished:    SecureFileManager.Tests
+</system-out>
+    <system-err></system-err>
+  </testsuite>
+</testsuites>

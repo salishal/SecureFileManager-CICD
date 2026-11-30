@@ -1,0 +1,101 @@
+name: SecureFileManager CI/CD
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+          cache: true
+          cache-dependency-path: |
+            SecureFileManager.csproj
+            tests/SecureFileManager.Tests/SecureFileManager.Tests.csproj
+
+      - name: Restore
+        run: dotnet restore SecureFileManager.csproj
+
+      - name: Build
+        run: dotnet build SecureFileManager.csproj --configuration Release --no-restore
+
+      - name: Build Docker image
+        run: docker build -t secure-file-manager:${{ github.sha }} .
+
+      - name: Save Docker image artifact
+        run: docker save secure-file-manager:${{ github.sha }} -o secure-file-manager.tar
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: secure-file-manager-image
+          path: secure-file-manager.tar
+          retention-days: 7
+
+  test:
+    name: Test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+          cache: true
+          cache-dependency-path: |
+            SecureFileManager.csproj
+            tests/SecureFileManager.Tests/SecureFileManager.Tests.csproj
+
+      - name: Run unit tests and create JUnit report
+        run: >-
+          dotnet test tests/SecureFileManager.Tests/SecureFileManager.Tests.csproj
+          --configuration Release
+          --logger "junit;LogFilePath=TestResults/test-results.xml"
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: junit-test-results
+          path: tests/SecureFileManager.Tests/TestResults/test-results.xml
+          if-no-files-found: warn
+          retention-days: 7
+
+  sast:
+    name: SAST
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Run Semgrep
+        uses: semgrep/semgrep-action@v1
+        with:
+          config: auto
+        env:
+          SEMGREP_APP_TOKEN: ${{ secrets.SEMGREP_APP_TOKEN }}
+
+  deploy:
+    name: Local Docker smoke deploy
+    runs-on: ubuntu-latest
+    needs: [build, test, sast]
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: secure-file-manager-image
+
+      - name: Load Docker image
+        run: docker load -i secure-file-manager.tar
+
+      - name: Start application in container (non-interactive smoke test)
+        run: |
+          docker run --rm secure-file-manager:${{ github.sha }} --self-test
